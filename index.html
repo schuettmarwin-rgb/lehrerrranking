@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Lehrer-Ranking</title>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; background: #f0f4f8; color: #333; }
+    .card { background: #fff; padding: 25px; margin: 20px 0; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); transition: transform 0.2s; }
+    .card:hover { transform: scale(1.02); }
+    input { width: 100%; padding: 12px; margin: 10px 0; border-radius: 8px; border: 1px solid #ccc; font-size: 16px; }
+    button { width: 100%; padding: 15px; background: #007bff; color: #fff; border: none; border-radius: 10px; font-size: 16px; cursor: pointer; transition: background 0.2s; }
+    button:hover { background: #0056b3; }
+    .progress { margin-bottom: 15px; font-weight: bold; text-align: right; }
+    h2 { text-align: center; }
+  </style>
+</head>
+<body>
+  <h2>Lehrer-Ranking</h2>
+  <div class="card">
+    <div class="progress" id="progress">Frage 1 von 25</div>
+    <div id="questionBox"></div>
+    <div id="inputs"></div>
+    <button onclick="nextQuestion()">Weiter</button>
+  </div>
+
+  <script>
+    // 🔹 Firebase Config
+    const firebaseConfig = {
+      apiKey: "DEIN-API-KEY",
+      authDomain: "DEIN-PROJEKT.firebaseapp.com",
+      databaseURL: "https://ranking-5c984-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "DEIN-PROJEKT",
+      storageBucket: "DEIN-PROJEKT.appspot.com",
+      messagingSenderId: "SENDER-ID",
+      appId: "APP-ID"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // 🔹 Fragen für Lehrer
+    const questions = [
+      { text: "Wer ist am chilligsten im Unterricht?", count: 1 },
+      { text: "Wer gibt die coolsten Projekte auf?", count: 1 },
+      { text: "Wer hat den besten Humor im Lehrerzimmer?", count: 1 },
+      { text: "Wer droht am meisten mit Tests?", count: 1 },
+      { text: "Welche 2 Lehrer könnten heimlich Freunde auf TikTok sein?", count: 2 },
+
+      { text: "Wer ist am kreativsten?", count: 1 },
+      { text: "Wer motiviert am meisten?", count: 1 },
+      { text: "Wer ist am strengsten?", count: 1 },
+      { text: "Wer macht die spannendsten Experimente?", count: 1 },
+      { text: "Welche 2 Lehrer sind die besten Duo-Teams?", count: 2 },
+
+      { text: "Wer ist der coolste Lehrer?", count: 1 },
+      { text: "Wer ist der beliebteste Lehrer?", count: 1 },
+      { text: "Wer korrigiert am schnellsten Arbeiten?", count: 1 },
+      { text: "Wer bringt die meisten spannenden Ideen ein?", count: 1 },
+      { text: "Welche 2 Lehrer haben die wildesten Geschichten aus dem Lehrerzimmer?", count: 2 },
+
+      { text: "Wer hat den auffälligsten Kaffee-Becher?", count: 1 },
+      { text: "Wer hat die lustigsten Sprüche?", count: 1 },
+      { text: "Wer ist der technisch versierteste Lehrer?", count: 1 },
+      { text: "Wer ist am sportlichsten?", count: 1 },
+      { text: "Welche 2 Lehrer würden zusammen ein cooles Video drehen?", count: 2 },
+
+      { text: "Wer ist am geduldigsten?", count: 1 },
+      { text: "Wer kann am besten erklären?", count: 1 },
+      { text: "Wer ist der heimliche Musiker unter den Lehrern?", count: 1 },
+      { text: "Wer ist am modebewusstesten?", count: 1 },
+      { text: "Welche 2 Lehrer sind am humorvollsten zusammen?", count: 2 }
+    ];
+
+    let current = 0;
+
+    function loadQuestion() {
+      if(current < questions.length){
+        document.getElementById("questionBox").innerText = questions[current].text;
+        document.getElementById("progress").innerText = `Frage ${current+1} von ${questions.length}`;
+        let inputs = "";
+        for (let i=0;i<questions[current].count;i++){
+          inputs += `<input id="name${i}" placeholder="Lehrername ${i+1}">`;
+        }
+        document.getElementById("inputs").innerHTML = inputs;
+      } else {
+        document.body.innerHTML = "<h2>Danke fürs Mitmachen!</h2><p>Die Ergebnisse werden bald angezeigt.</p>";
+      }
+    }
+
+    function nextQuestion(){
+      const q = questions[current];
+      let valid=false;
+      for (let i=0;i<q.count;i++){
+        const name = document.getElementById("name"+i).value.trim();
+        if(name){
+          db.ref("answers/lehrer/"+current).push(name);
+          valid=true;
+        }
+      }
+      if(!valid){
+        alert("Bitte mindestens einen Namen eingeben!");
+        return;
+      }
+      current++;
+      loadQuestion();
+    }
+
+    loadQuestion();
+  </script>
+</body>
+</html>
